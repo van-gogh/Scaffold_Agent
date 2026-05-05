@@ -37,7 +37,7 @@ class Tool:
         """Build tool input from task inputs and/or model output. Override for custom logic."""
         try:
             return self.input_schema.model_validate(task_inputs)
-        except Exception:
+        except (ValueError, TypeError):
             return None
 
     def run(self, input: BaseModel, context: ToolContext) -> ToolResult:
