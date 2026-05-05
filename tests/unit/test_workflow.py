@@ -1,5 +1,4 @@
 """Tests for Step and Workflow."""
-import pytest
 from small_agent.core.step import Step
 from small_agent.core.workflow import Workflow
 

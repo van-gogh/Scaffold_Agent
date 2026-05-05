@@ -1,7 +1,9 @@
 """Workflow model + YAML loader."""
 from pathlib import Path
+
 import yaml
 from pydantic import BaseModel, Field
+
 from small_agent.core.step import Step
 
 

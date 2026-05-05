@@ -1,5 +1,4 @@
 """Integration tests for Workflow YAML loading."""
-import pytest
 from small_agent.core.workflow import Workflow
 
 VALID = """

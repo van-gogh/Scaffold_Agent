@@ -1,5 +1,6 @@
 """Step — the smallest unit of execution in a workflow."""
 from typing import Any
+
 from pydantic import BaseModel, Field
 
 
