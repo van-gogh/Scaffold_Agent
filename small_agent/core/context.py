@@ -1,10 +1,12 @@
 """Context builder — assembles minimal context for each step."""
 from typing import Any
+
 from pydantic import BaseModel, Field
+
 from small_agent.core.model import Message
-from small_agent.core.task import Task
 from small_agent.core.state import TaskState
 from small_agent.core.step import Step
+from small_agent.core.task import Task
 
 
 class PromptContext(BaseModel):

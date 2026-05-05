@@ -1,5 +1,6 @@
 """Model client interface."""
 from typing import Any, Literal
+
 from pydantic import BaseModel, Field
 
 

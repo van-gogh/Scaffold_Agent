@@ -1,10 +1,11 @@
 """Skill abstract base — the plugin point for task-specific knowledge."""
-from small_agent.core.task import Task
-from small_agent.core.workflow import Workflow
-from small_agent.core.context import ContextProvider
-from small_agent.core.verifier import Verifier
-from small_agent.core.step import Step
 from pydantic import BaseModel
+
+from small_agent.core.context import ContextProvider
+from small_agent.core.step import Step
+from small_agent.core.task import Task
+from small_agent.core.verifier import Verifier
+from small_agent.core.workflow import Workflow
 
 
 class Skill:
