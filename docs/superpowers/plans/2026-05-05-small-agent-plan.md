@@ -99,7 +99,7 @@ small_agent/
 **Files:**
 - Create: `pyproject.toml`, `.gitignore`, `small_agent/__init__.py`
 
-- [ ] **Step 1: Write pyproject.toml**
+- [x] **Step 1: Write pyproject.toml**
 
 ```toml
 [project]
@@ -132,7 +132,7 @@ testpaths = ["tests"]
 pythonpath = ["."]
 ```
 
-- [ ] **Step 2: Write .gitignore**
+- [x] **Step 2: Write .gitignore**
 
 ```
 __pycache__/
@@ -147,13 +147,13 @@ build/
 *.egg-info/
 ```
 
-- [ ] **Step 3: Write small_agent/__init__.py**
+- [x] **Step 3: Write small_agent/__init__.py**
 
 ```python
 """small-agent: Small-model-oriented Agent Runtime CLI."""
 ```
 
-- [ ] **Step 4: Create all package directories and __init__.py files**
+- [x] **Step 4: Create all package directories and __init__.py files**
 
 ```bash
 cd /home/starry/Project/Monorepo/Scaffold_Agent
@@ -161,13 +161,13 @@ mkdir -p small_agent/core small_agent/adapters/models small_agent/adapters/tools
 touch small_agent/core/__init__.py small_agent/adapters/__init__.py small_agent/adapters/models/__init__.py small_agent/adapters/tools/__init__.py small_agent/adapters/storage/__init__.py small_agent/skills/__init__.py small_agent/apps/__init__.py tests/__init__.py tests/unit/__init__.py tests/integration/__init__.py tests/fixtures/__init__.py
 ```
 
-- [ ] **Step 5: Install with uv**
+- [x] **Step 5: Install with uv**
 
 ```bash
 cd /home/starry/Project/Monorepo/Scaffold_Agent && uv sync
 ```
 
-- [ ] **Step 6: Commit**
+- [x] **Step 6: Commit**
 
 ```bash
 git add pyproject.toml .gitignore small_agent/ tests/ uv.lock
@@ -182,7 +182,7 @@ git commit -m "feat: create project scaffolding with pyproject.toml and director
 - Create: `small_agent/core/task.py`
 - Create: `tests/unit/test_task.py`
 
-- [ ] **Step 1: Write failing test**
+- [x] **Step 1: Write failing test**
 
 ```python
 """Tests for Task model."""
@@ -210,13 +210,13 @@ class TestTask:
         assert isinstance(data["created_at"], str)
 ```
 
-- [ ] **Step 2: Run test (expect FAIL)**
+- [x] **Step 2: Run test (expect FAIL)**
 
 ```bash
 uv run pytest tests/unit/test_task.py -v
 ```
 
-- [ ] **Step 3: Implement Task**
+- [x] **Step 3: Implement Task**
 
 ```python
 """Task model — the generic unit of work."""
@@ -237,13 +237,13 @@ class Task(BaseModel):
     created_at: datetime
 ```
 
-- [ ] **Step 4: Run test (expect PASS)**
+- [x] **Step 4: Run test (expect PASS)**
 
 ```bash
 uv run pytest tests/unit/test_task.py -v
 ```
 
-- [ ] **Step 5: Commit**
+- [x] **Step 5: Commit**
 
 ```bash
 git add small_agent/core/task.py tests/unit/test_task.py
@@ -260,7 +260,7 @@ git commit -m "feat: add Task model"
 - Create: `tests/unit/test_workflow.py`
 - Create: `tests/integration/test_workflow_yaml.py`
 
-- [ ] **Step 1: Write unit test for Step + Workflow**
+- [x] **Step 1: Write unit test for Step + Workflow**
 
 ```python
 """Tests for Step and Workflow."""
@@ -290,13 +290,13 @@ class TestWorkflow:
         assert len(wf.steps) == 1
 ```
 
-- [ ] **Step 2: Run test (expect FAIL)**
+- [x] **Step 2: Run test (expect FAIL)**
 
 ```bash
 uv run pytest tests/unit/test_workflow.py -v
 ```
 
-- [ ] **Step 3: Implement Step**
+- [x] **Step 3: Implement Step**
 
 ```python
 """Step — the smallest unit of execution in a workflow."""
@@ -318,7 +318,7 @@ class Step(BaseModel):
     on_failure: dict[str, Any] = Field(default_factory=dict)
 ```
 
-- [ ] **Step 4: Implement Workflow**
+- [x] **Step 4: Implement Workflow**
 
 ```python
 """Workflow model + YAML loader."""
@@ -345,13 +345,13 @@ class Workflow(BaseModel):
         return cls.model_validate(yaml.safe_load(content))
 ```
 
-- [ ] **Step 5: Run unit tests (expect PASS)**
+- [x] **Step 5: Run unit tests (expect PASS)**
 
 ```bash
 uv run pytest tests/unit/test_workflow.py -v
 ```
 
-- [ ] **Step 6: Write YAML integration test**
+- [x] **Step 6: Write YAML integration test**
 
 ```python
 """Integration tests for Workflow YAML loading."""
@@ -389,13 +389,13 @@ class TestWorkflowYAML:
         assert wf.steps[1].max_retries == 2
 ```
 
-- [ ] **Step 7: Run integration tests (expect PASS)**
+- [x] **Step 7: Run integration tests (expect PASS)**
 
 ```bash
 uv run pytest tests/integration/test_workflow_yaml.py -v
 ```
 
-- [ ] **Step 8: Commit**
+- [x] **Step 8: Commit**
 
 ```bash
 git add small_agent/core/step.py small_agent/core/workflow.py tests/unit/test_workflow.py tests/integration/test_workflow_yaml.py
@@ -413,7 +413,7 @@ git commit -m "feat: add Step, Workflow models and YAML loader"
 - Create: `small_agent/core/state.py` (TaskState, StepRun, Evidence, Hypothesis, FailureRecord)
 - Create: `tests/unit/test_state.py`
 
-- [ ] **Step 1: Write Artifact model**
+- [x] **Step 1: Write Artifact model**
 
 ```python
 """Artifact — a named output produced during task execution."""
@@ -429,7 +429,7 @@ class Artifact(BaseModel):
     metadata: dict[str, Any] = Field(default_factory=dict)
 ```
 
-- [ ] **Step 2: Write Tool models + protocol**
+- [x] **Step 2: Write Tool models + protocol**
 
 ```python
 """Tool protocol and supporting models."""
@@ -477,7 +477,7 @@ class Tool:
         raise NotImplementedError
 ```
 
-- [ ] **Step 3: Write Verifier protocol + VerificationResult**
+- [x] **Step 3: Write Verifier protocol + VerificationResult**
 
 ```python
 """Verifier protocol and VerificationResult."""
@@ -501,7 +501,7 @@ class Verifier:
         raise NotImplementedError
 ```
 
-- [ ] **Step 4: Write TaskState + supporting models**
+- [x] **Step 4: Write TaskState + supporting models**
 
 ```python
 """TaskState — external memory for long-running tasks."""
@@ -560,7 +560,7 @@ class TaskState(BaseModel):
     metadata: dict[str, Any] = Field(default_factory=dict)
 ```
 
-- [ ] **Step 5: Write tests**
+- [x] **Step 5: Write tests**
 
 ```python
 """Tests for TaskState and related models."""
@@ -602,13 +602,13 @@ class TestTaskState:
         assert len(state.evidence) == 1
 ```
 
-- [ ] **Step 6: Run tests (expect FAIL, then PASS after implementation)**
+- [x] **Step 6: Run tests (expect FAIL, then PASS after implementation)**
 
 ```bash
 uv run pytest tests/unit/test_state.py -v
 ```
 
-- [ ] **Step 7: Commit**
+- [x] **Step 7: Commit**
 
 ```bash
 git add small_agent/core/artifact.py small_agent/core/tool.py small_agent/core/verifier.py small_agent/core/state.py tests/unit/test_state.py
@@ -628,7 +628,7 @@ git commit -m "feat: add Artifact, Tool, Verifier, TaskState models"
 - Create: `small_agent/core/registry.py`
 - Create: `tests/unit/test_registry.py`
 
-- [ ] **Step 1: Write all remaining core modules in one batch**
+- [x] **Step 1: Write all remaining core modules in one batch**
 
 Write each file with the following contents:
 
@@ -820,7 +820,7 @@ class ModelRegistry:
     def list_all(self) -> list[ModelClient]: return list(self._models.values())
 ```
 
-- [ ] **Step 2: Write registry tests**
+- [x] **Step 2: Write registry tests**
 
 ```python
 """Tests for registries."""
@@ -876,13 +876,13 @@ class TestModelRegistry:
         assert r.get("fm") is not None
 ```
 
-- [ ] **Step 3: Run registry tests (expect PASS)**
+- [x] **Step 3: Run registry tests (expect PASS)**
 
 ```bash
 uv run pytest tests/unit/test_registry.py -v
 ```
 
-- [ ] **Step 4: Write core/__init__.py with re-exports**
+- [x] **Step 4: Write core/__init__.py with re-exports**
 
 ```python
 """Core runtime abstractions — zero domain knowledge."""
@@ -901,13 +901,13 @@ from small_agent.core.recovery import RecoveryPolicy, SimpleRecoveryPolicy
 from small_agent.core.events import Event, EventStore
 ```
 
-- [ ] **Step 5: Verify all imports work**
+- [x] **Step 5: Verify all imports work**
 
 ```bash
 uv run python -c "from small_agent.core import Task, Workflow, TaskState, Tool, Verifier, ModelClient, Skill, ContextBuilder, ToolRegistry, SkillRegistry, Event; print('OK')"
 ```
 
-- [ ] **Step 6: Commit**
+- [x] **Step 6: Commit**
 
 ```bash
 git add small_agent/core/model.py small_agent/core/skill.py small_agent/core/context.py small_agent/core/events.py small_agent/core/recovery.py small_agent/core/registry.py small_agent/core/__init__.py tests/unit/test_registry.py
