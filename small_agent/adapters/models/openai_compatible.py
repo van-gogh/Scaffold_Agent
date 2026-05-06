@@ -1,7 +1,7 @@
 """OpenAI-compatible model client skeleton."""
 import os
-from pydantic import BaseModel
-from small_agent.core.model import ModelClient, Message, ModelResponse
+
+from small_agent.core.model import ModelClient, ModelResponse
 
 
 class OpenAICompatibleModelClient(ModelClient):

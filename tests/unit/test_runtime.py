@@ -1,21 +1,19 @@
 """Tests for AgentRuntime with DummyModelClient."""
-import json
 from datetime import datetime
 
 from pydantic import BaseModel
 
-from small_agent.core.task import Task
-from small_agent.core.step import Step
-from small_agent.core.workflow import Workflow
-from small_agent.core.state import TaskState
-from small_agent.core.tool import Tool, ToolContext, ToolResult
-from small_agent.core.verifier import SchemaVerifier, ToolResultVerifier
-from small_agent.core.skill import Skill
-from small_agent.core.registry import ToolRegistry, VerifierRegistry, SkillRegistry, ModelRegistry
-from small_agent.core.events import EventStore, Event
-from small_agent.core.recovery import SimpleRecoveryPolicy
 from small_agent.adapters.models.dummy import DummyModelClient
-from small_agent.core.runtime import AgentRuntime, TaskResult
+from small_agent.core.events import Event, EventStore
+from small_agent.core.recovery import SimpleRecoveryPolicy
+from small_agent.core.registry import ModelRegistry, SkillRegistry, ToolRegistry, VerifierRegistry
+from small_agent.core.runtime import AgentRuntime
+from small_agent.core.skill import Skill
+from small_agent.core.step import Step
+from small_agent.core.task import Task
+from small_agent.core.tool import Tool, ToolResult
+from small_agent.core.verifier import SchemaVerifier, ToolResultVerifier
+from small_agent.core.workflow import Workflow
 
 
 class _FakeEventStore(EventStore):
@@ -78,7 +76,8 @@ class TestAgentRuntime:
         events = _FakeEventStore()
 
         runtime = AgentRuntime(tools, verifiers, skills, models, events, SimpleRecoveryPolicy())
-        task = Task(id="t1", type="test", user_goal="hello", inputs={}, created_at=datetime(2026, 5, 5, 12, 0))
+        task = Task(id="t1", type="test", user_goal="hello", inputs={},
+                     created_at=datetime(2026, 5, 5, 12, 0))
 
         result = runtime.run(task)
         assert result.status == "completed"
