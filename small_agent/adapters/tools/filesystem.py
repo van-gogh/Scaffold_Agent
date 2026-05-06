@@ -1,7 +1,9 @@
 """Filesystem tools: ListFiles and ReadFile."""
 import os
 from pathlib import Path
+
 from pydantic import BaseModel, Field
+
 from small_agent.core.tool import Tool, ToolContext, ToolResult
 
 IGNORE = {".git","__pycache__",".venv","node_modules","dist","build",".pytest_cache",
@@ -21,17 +23,27 @@ class ListFilesTool(Tool):
     def run(self, input: BaseModel, context: ToolContext) -> ToolResult:
         inp = ListFilesInput.model_validate(input.model_dump())
         root = Path(inp.repo_path).resolve()
+        wd = context.working_dir
+        if wd is not None:
+            try:
+                root.relative_to(wd.resolve())
+            except ValueError:
+                return ToolResult(ok=False, error="Access denied: outside working directory")
         if not root.exists():
             return ToolResult(ok=False, error=f"Path does not exist: {root}")
         files: list[dict] = []
         for dirpath, dirnames, filenames in os.walk(root):
             rel = Path(dirpath).relative_to(root)
             if len(rel.parts) > inp.max_depth:
-                dirnames.clear(); continue
+                dirnames.clear()
+                continue
             dirnames[:] = [d for d in dirnames if d not in IGNORE]
             for fn in filenames:
                 fp = Path(dirpath) / fn
-                files.append({"path": str(fp.relative_to(root)), "size": fp.stat().st_size, "is_file": True})
+                files.append(
+                    {"path": str(fp.relative_to(root)),
+                     "size": fp.stat().st_size, "is_file": True},
+                )
         return ToolResult(ok=True, data={"files": files, "count": len(files)})
 
 
@@ -50,11 +62,15 @@ class ReadFileTool(Tool):
         inp = ReadFileInput.model_validate(input.model_dump())
         fp = Path(inp.file_path).resolve()
         wd = context.working_dir
-        if wd is not None:
-            try:
-                fp.relative_to(wd.resolve())
-            except ValueError:
-                return ToolResult(ok=False, error=f"Access denied: outside working directory")
+        if wd is None:
+            return ToolResult(
+                ok=False,
+                error="Working directory not set — cannot enforce path confinement",
+            )
+        try:
+            fp.relative_to(wd.resolve())
+        except ValueError:
+            return ToolResult(ok=False, error="Access denied: outside working directory")
         if not fp.is_file():
             return ToolResult(ok=False, error=f"Not found: {fp}")
         try:
