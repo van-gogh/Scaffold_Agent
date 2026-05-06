@@ -1,7 +1,8 @@
 """JSONL event store — appends one JSON line per event."""
 import json
-from pathlib import Path
 from datetime import datetime
+from pathlib import Path
+
 from small_agent.core.events import Event, EventStore
 
 
