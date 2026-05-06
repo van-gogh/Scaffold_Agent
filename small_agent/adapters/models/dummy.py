@@ -1,7 +1,21 @@
 """Dummy model client — synthetic schema-conforming responses for testing."""
 import json
-from pydantic import BaseModel
-from small_agent.core.model import ModelClient, Message, ModelResponse
+import types
+import typing
+
+from small_agent.core.model import ModelClient, ModelResponse
+
+
+def _resolve_annotation(ann):
+    """Unwrap Optional/Union types to the first non-None inner type."""
+    origin = getattr(ann, "__origin__", None)
+    if origin is typing.Union or isinstance(ann, types.UnionType):
+        inner = next(
+            (a for a in ann.__args__ if a is not type(None)),
+            ann.__args__[0] if ann.__args__ else str,
+        )
+        return _resolve_annotation(inner)
+    return ann
 
 
 class DummyModelClient(ModelClient):
@@ -28,7 +42,7 @@ class DummyModelClient(ModelClient):
     def _dummy_json(self, schema):
         result = {}
         for name, fi in schema.model_fields.items():
-            ann = fi.annotation
+            ann = _resolve_annotation(fi.annotation)
             if ann is str:
                 result[name] = f"dummy_{name}"
             elif ann is int:
