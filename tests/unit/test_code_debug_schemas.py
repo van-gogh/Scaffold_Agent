@@ -1,8 +1,12 @@
 """Tests for code_debug Pydantic schemas."""
 from small_agent.skills.code_debug.schemas import (
-    ParsedError, RepoMap, RetrievedContext,
-    DebugHypothesis, DebugHypotheses, HypothesisInspection,
-    PatchProposal, FinalDebugReport,
+    DebugHypotheses,
+    DebugHypothesis,
+    FinalDebugReport,
+    HypothesisInspection,
+    ParsedError,
+    PatchProposal,
+    RepoMap,
 )
 
 
