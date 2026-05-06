@@ -26,8 +26,11 @@ class SchemaVerifier(Verifier):
     name = "schema"
 
     def verify(self, task, step, state, model_output, tool_results, output_schema=None):
-        if output_schema is None or model_output is None:
+        if output_schema is None:
             return VerificationResult(passed=True)
+        if model_output is None:
+            return VerificationResult(passed=False, score=0.0,
+                reason="Schema validation failed: model output is None", retryable=True)
         try:
             output_schema.model_validate(model_output)
             return VerificationResult(passed=True)
