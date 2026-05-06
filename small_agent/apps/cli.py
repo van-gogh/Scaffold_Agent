@@ -33,7 +33,12 @@ from small_agent.skills.code_debug.skill import CodeDebugSkill
 app = typer.Typer(help="small-agent: Small-model Agent Runtime CLI")
 
 
-@app.command()
+@app.callback(invoke_without_command=True)
+def main():
+    """small-agent: Small-model Agent Runtime CLI. Use `debug` command to debug repos."""
+
+
+@app.command(name="debug")
 def debug(
     repo_path: Path = typer.Argument(..., help="Path to the repository to debug"),
     run: str = typer.Option(..., "--run", help="Command to run (e.g. 'python main.py')"),
