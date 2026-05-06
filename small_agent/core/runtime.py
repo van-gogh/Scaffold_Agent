@@ -1,19 +1,17 @@
 """AgentRuntime — the main execution loop. Fully generic, zero domain knowledge."""
 import json
 import uuid
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 
-from small_agent.core.task import Task
-from small_agent.core.step import Step
-from small_agent.core.state import TaskState, StepRun, FailureRecord
-from small_agent.core.tool import ToolContext, ToolResult
-from small_agent.core.verifier import VerificationResult
-from small_agent.core.model import Message
 from small_agent.core.context import ContextBuilder
 from small_agent.core.events import Event, EventStore
+from small_agent.core.model import Message
 from small_agent.core.recovery import RecoveryPolicy
-from small_agent.core.artifact import Artifact
-from small_agent.core.registry import ToolRegistry, VerifierRegistry, SkillRegistry, ModelRegistry
+from small_agent.core.registry import ModelRegistry, SkillRegistry, ToolRegistry, VerifierRegistry
+from small_agent.core.state import FailureRecord, StepRun, TaskState
+from small_agent.core.task import Task
+from small_agent.core.tool import ToolContext, ToolResult
+from small_agent.core.verifier import VerificationResult
 
 
 class TaskResult:
@@ -57,6 +55,9 @@ class AgentRuntime:
         if skill is None:
             return TaskResult(task.id, "failed", f"No skill for '{task.type}'")
 
+        for provider in skill.get_context_providers():
+            self.context_builder.register(provider)
+
         workflow = skill.get_workflow(task)
         state = TaskState(task_id=task.id, status="running")
         self._emit(Event(id=_eid(), task_id=task.id, type="task.created"))
@@ -85,18 +86,20 @@ class AgentRuntime:
                 step_run = StepRun(
                     step_id=step.id,
                     attempt=attempt,
-                    started_at=datetime.now(timezone.utc),
+                    started_at=datetime.now(UTC),
                 )
 
                 try:
-                    step_success, step_run = self._execute(task, step, state, model, skill, step_run)
+                    step_success, step_run = self._execute(
+                        task, step, state, model, skill, step_run
+                    )
                 except Exception as exc:
                     step_success = False
                     step_run.tool_results.append(
                         ToolResult(ok=False, error=f"Exception: {exc}")
                     )
 
-                step_run.ended_at = datetime.now(timezone.utc)
+                step_run.ended_at = datetime.now(UTC)
                 state.step_runs.append(step_run)
 
                 if step_success:
@@ -210,7 +213,7 @@ class AgentRuntime:
             task,
             step,
             state,
-            parsed or step_run.model_output,
+            parsed if parsed is not None else step_run.model_output,
             step_run.tool_results,
             output_schema,
         )
@@ -244,7 +247,10 @@ class AgentRuntime:
                     payload={"tool": name},
                 )
             )
-            inp = tool.build_input(task.inputs, parsed_output or model_response)
+            inp = tool.build_input(
+                task.inputs,
+                parsed_output if parsed_output is not None else model_response,
+            )
             if inp is None:
                 results.append(
                     ToolResult(ok=False, error=f"Could not build input for {name}")
@@ -254,7 +260,10 @@ class AgentRuntime:
         return results
 
     def _emit(self, event):
-        self.events.write(event)
+        try:
+            self.events.write(event)
+        except Exception:
+            pass
 
 
 def _eid():
