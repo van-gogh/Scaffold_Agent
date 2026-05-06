@@ -1,0 +1,87 @@
+id: code_debug_v1
+task_type: code_debug
+description: Debug a local code repository using a verification-first workflow.
+steps:
+  - id: collect_runtime_error
+    name: collect_runtime_error
+    goal: Run the command to collect stdout and stderr if error_log is not pre-supplied.
+    prompt_template: collect_runtime_error.md
+    allowed_tools: [run_shell]
+    verifier: tool_result
+    max_retries: 1
+
+  - id: parse_error
+    name: parse_error
+    goal: Parse runtime error into structured error information.
+    prompt_template: parse_error.md
+    output_schema: ParsedError
+    verifier: schema
+    max_retries: 2
+
+  - id: build_repo_map
+    name: build_repo_map
+    goal: Build a lightweight repository map of languages, configs, source files.
+    prompt_template: build_repo_map.md
+    allowed_tools: [list_files, read_file]
+    output_schema: RepoMap
+    verifier: schema
+    max_retries: 1
+
+  - id: retrieve_context
+    name: retrieve_context
+    goal: Retrieve code snippets relevant to the parsed error and suspects.
+    prompt_template: retrieve_context.md
+    allowed_tools: [search_code, read_file]
+    output_schema: RetrievedContext
+    verifier: schema
+    max_retries: 2
+
+  - id: generate_hypotheses
+    name: generate_hypotheses
+    goal: Generate 1 to 3 ranked root-cause hypotheses grounded in evidence.
+    prompt_template: generate_hypotheses.md
+    output_schema: DebugHypotheses
+    verifier: schema
+    max_retries: 2
+
+  - id: inspect_hypothesis
+    name: inspect_hypothesis
+    goal: Inspect the top hypothesis and decide if evidence is sufficient to patch.
+    prompt_template: inspect_hypothesis.md
+    allowed_tools: [read_file, search_code]
+    output_schema: HypothesisInspection
+    verifier: schema
+    max_retries: 2
+
+  - id: propose_patch
+    name: propose_patch
+    goal: Propose a minimal unified diff patch.
+    prompt_template: propose_patch.md
+    output_schema: PatchProposal
+    verifier: schema
+    max_retries: 2
+
+  - id: apply_patch
+    name: apply_patch
+    goal: Apply the proposed patch to the repository.
+    prompt_template: apply_patch.md
+    allowed_tools: [apply_patch]
+    verifier: patch_applies
+    max_retries: 2
+
+  - id: verify_fix
+    name: verify_fix
+    goal: Run verification command to check if the issue is fixed.
+    prompt_template: verify_fix.md
+    allowed_tools: [run_shell]
+    verifier: command_success
+    max_retries: 1
+
+  - id: final_report
+    name: final_report
+    goal: Produce a final debugging report.
+    prompt_template: final_report.md
+    allowed_tools: [git_diff]
+    output_schema: FinalDebugReport
+    verifier: schema
+    max_retries: 1
