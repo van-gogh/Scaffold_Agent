@@ -1,6 +1,7 @@
 """RunShell tool — execute shell commands with safety checks and timeout."""
 
 import subprocess
+from pathlib import Path
 
 from pydantic import BaseModel, Field
 
@@ -26,7 +27,21 @@ class RunShellTool(Tool):
         for p in DANGEROUS:
             if p.replace(" ", "") in cl:
                 return ToolResult(ok=False, error="Blocked dangerous command pattern")
-        cwd = inp.cwd or (str(context.working_dir) if context.working_dir else None)
+        # shell=True is intentional — this tool runs user-specified shell commands
+        wd = context.working_dir
+        cwd = inp.cwd
+        if cwd:
+            cwd_path = Path(cwd).resolve()
+            if wd is not None:
+                try:
+                    cwd_path.relative_to(wd.resolve())
+                except ValueError:
+                    return ToolResult(
+                        ok=False, error="Access denied: cwd outside working directory"
+                    )
+            cwd = str(cwd_path)
+        elif wd is not None:
+            cwd = str(wd)
         try:
             proc = subprocess.run(
                 inp.command,

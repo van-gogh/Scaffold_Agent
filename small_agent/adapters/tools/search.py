@@ -37,7 +37,7 @@ class SearchCodeTool(Tool):
 
     def _rg(self, inp, root):
         args = [
-            "rg", "--no-heading", "--line-number", "--color", "never", "-n",
+            "rg", "--no-heading", "--line-number", "--color", "never",
             "--max-count", str(inp.max_results),
         ]
         if inp.include_extensions:

@@ -16,7 +16,7 @@ class ApplyPatchInput(BaseModel):
 
 class ApplyPatchTool(Tool):
     name = "apply_patch"
-    description = "Apply a unified diff patch."
+    description = "Apply a unified diff patch. Uses system patch command with simplified fallback."
     input_schema = ApplyPatchInput
 
     def run(self, input: BaseModel, context: ToolContext) -> ToolResult:

@@ -20,6 +20,12 @@ class GitDiffTool(Tool):
     def run(self, input: BaseModel, context: ToolContext) -> ToolResult:
         inp = GitDiffInput.model_validate(input.model_dump())
         root = Path(inp.repo_path).resolve()
+        wd = context.working_dir
+        if wd is not None:
+            try:
+                root.relative_to(wd.resolve())
+            except ValueError:
+                return ToolResult(ok=False, error="Access denied: outside working directory")
         if not (root / ".git").exists():
             return ToolResult(ok=False, error="Not a git repository")
         try:
